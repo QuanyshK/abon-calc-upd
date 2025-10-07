@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Калькулятор возврата — YaYa</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ff9ebc, #a8d8ff);
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #ff4e8b;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 12px;
+      background-color: #ff4e8b;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #e33d78;
+    }
+    .result {
+      margin-top: 25px;
+      background-color: #f1f9ff;
+      border: 1px solid #cde8ff;
+      border-radius: 8px;
+      padding: 15px;
+      font-size: 16px;
+    }
+    .terms {
+      margin-top: 40px;
+      font-size: 14px;
+      line-height: 1.6;
+      background: #fff4f9;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 5px solid #ff4e8b;
+    }
+    .terms strong {
+      color: #ff4e8b;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>YaYa: Калькулятор возврата</h1>
+
+    <label>Стоимость абонемента (₸):
+      <input type="number" id="price" value="0" />
+    </label>
+
+    <label>Срок действия (в днях):
+      <input type="number" id="duration" value="360" />
+    </label>
+
+    <label>Дата активации:
+      <input type="date" id="start" value="2024-04-01" />
+    </label>
+
+    <label>Дата подачи заявки:
+      <input type="date" id="last" value="2025-01-01" />
+    </label>
+
+    <button onclick="calculate()">Рассчитать</button>
+
+    <div class="result" id="result"></div>
+    <div id="templates" style="display: none; margin-top: 40px;">
+      
+      <h3>📄 Текст для пользователя (RU):</h3>
+      <div id="templateRu" style="white-space: pre-wrap; background: #fffdfd; border-left: 5px solid #ff4e8b; padding: 15px; border-radius: 10px;"></div>
+    
+      <h3>📄 Қолданушыға мәтін (KZ):</h3>
+      <div id="templateKz" style="white-space: pre-wrap; background: #fffdfd; border-left: 5px solid #ff4e8b; padding: 15px; border-radius: 10px;"></div>
+    </div>
+    
+
+    <div class="terms">
+      <strong>Условия возврата:</strong><br><br>
+      1. Стоимость подписки делится на две части:
+      <ul>
+        <li>50% — невозвратная услуга активации.</li>
+        <li>50% — стоимость доступа, подлежащая возврату за неиспользованный срок.</li>
+      </ul>
+      2. Возврат возможен только при подписках сроком более одного месяца.<br>
+      3. Возврат рассчитывается пропорционально количеству дней использования.<br>
+      4. Средства возвращаются в течение 30 банковских дней.<br>
+      <br>
+      Расчёт суммы возврата можно сделать с помощью калькулятора выше.
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const price = Number(document.getElementById("price").value); // A
+      const duration = Number(document.getElementById("duration").value); // B
+      const startDate = new Date(document.getElementById("start").value); // C
+      const lastDate = new Date(document.getElementById("last").value); // D
+      const resultDiv = document.getElementById("result");
+  
+      // Валидация
+      if (isNaN(startDate) || isNaN(lastDate)) {
+        resultDiv.innerHTML = `<span style="color:red;"><strong>Ошибка:</strong> Укажите корректные даты.</span>`;
+        return;
+      }
+  
+      if (lastDate < startDate) {
+        resultDiv.innerHTML = `<span style="color:red;"><strong>Ошибка:</strong> Дата последнего посещения не может быть раньше даты активации.</span>`;
+        return;
+      }
+  
+      const usedDays = Math.floor((lastDate - startDate) / (1000 * 60 * 60 * 24));
+      const commission = Math.round((price / 2) + ((price / 2) / duration) * usedDays);
+      const halfcommission = Math.round(price / 2)
+      const actualcommission = commission - halfcommission
+      const refund = Math.max(0, price - commission);
+      function formatKazakhDate(date) {
+  const day = date.getDate();
+  const year = date.getFullYear();
+
+  const kazakhMonths = [
+    "қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым",
+    "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"
+  ];
+
+  const month = kazakhMonths[date.getMonth()];
+
+  const dayEnding = ([10, 20, 30].includes(day) || [6, 9].includes(day % 10)) ? "ы" : "і";
+
+  return `${year} жылдың ${day}-${dayEnding} ${month}`;
+}
+
+      resultDiv.innerHTML = `
+        <strong>Результат:</strong><br>
+        Дни использования: <strong>${usedDays}</strong><br>
+        Сумма удержания за активацию абонемента(50%): <strong>${halfcommission.toLocaleString()} ₸</strong><br>
+        Сумма удержания удержания за использованные дни: <strong>${actualcommission.toLocaleString()} ₸</strong><br>
+        Комиссия: <strong>${commission.toLocaleString()} ₸</strong><br>
+        Сумма к возврату: <strong>${refund.toLocaleString()} ₸</strong>
+      `;
+
+      document.getElementById("templates").style.display = "block";
+
+document.getElementById("templateRu").textContent = 
+`Сумма абонемента составляет ₸${price.toLocaleString('ru-RU', {minimumFractionDigits: 2})}. Возврат рассчитывается в соответствии с условиями оферты, ссылку на которую прикрепляю для вашего ознакомления: https://yaya.kz/public_offer
+
+- Услуга активации абонемента, которая составляет 50% от общей стоимости, является невозвратной.
+- Расчёт удерживаемой от оставшихся 50% суммы производится исходя из количества фактически использованных дней абонемента.
+
+Дата активации абонемента — ${startDate.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'})} На основе этого выполнен следующий расчёт:
+
+- 50% от стоимости абонемента — ₸${halfcommission.toLocaleString('ru-RU', {minimumFractionDigits: 2})}.
+- За ${usedDays} дней использования было удержано ₸${actualcommission.toLocaleString('ru-RU', {minimumFractionDigits: 2})}.
+Таким образом, сумма возврата составит ₸${refund.toLocaleString('ru-RU', {minimumFractionDigits: 2})}.
+
+Пожалуйста, подтвердите, что ознакомились с суммой, и мы направим вам соглашение о расторжении договора.`;
+
+document.getElementById("templateKz").textContent =
+`Абонементтің жалпы құны — ₸${price.toLocaleString('ru-RU', {minimumFractionDigits: 2})}. Қайтарым мөлшері оферта шарттарына сәйкес есептеледі, танысуыңыз үшін сілтемені тіркедім: https://yaya.kz/public_offer
+
+Абонементті іске қосу қызметі, жалпы соманың 50%-ын құрайды және қайтарылмайды.
+Қалған 50% сомадан ұсталым нақты пайдаланылған күндер санына байланысты есептеледі.
+
+Сізде абонементті іске қосу күні — ${formatKazakhDate(startDate)}. Осыған сәйкес төмендегідей есептеу жүргізілді:
+Абонементтің 50% құны — ₸${halfcommission.toLocaleString('ru-RU', {minimumFractionDigits: 2})}
+${usedDays} күн пайдаланылғаны үшін ₸${actualcommission.toLocaleString('ru-RU', {minimumFractionDigits: 2})} ұсталды
+Сәйкесінше, қайтарылатын сома — ₸${refund.toLocaleString('ru-RU', {minimumFractionDigits: 2})}
+
+Қайтару сомасымен танысқаныңызды растауыңызды сұраймыз. Осыдан кейін біз келісім-шартты бұзу туралы келісімді жолдаймыз.`;
+    }
+  </script>
+</body>
+</html>
